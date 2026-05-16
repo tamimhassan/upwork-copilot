@@ -1,17 +1,5 @@
 import type { JobData, BudgetInfo, ClientInfo } from '@shared/types';
-
-function safeText(el: Element | null): string {
-  return el?.textContent?.trim() ?? '';
-}
-
-function safeAttr(el: Element | null, attr: string): string {
-  return el?.getAttribute(attr)?.trim() ?? '';
-}
-
-function parseNumber(text: string): number {
-  const cleaned = text.replace(/[^0-9.]/g, '');
-  return parseFloat(cleaned) || 0;
-}
+import { safeText, safeAttr, parseNumber, parseHourlyRange, extractNumericField } from './dom-utils';
 
 export function extractJobDetail(): JobData | null {
   const titleEl = document.querySelector(
@@ -78,11 +66,10 @@ function parseDetailBudget(): BudgetInfo {
   const hourlyEl = document.querySelector('[data-test="hourly-rate"]');
 
   if (hourlyEl) {
-    const text = safeText(hourlyEl);
-    const parts = text.match(/\$?([\d.]+)\s*-\s*\$?([\d.]+)/);
+    const range = parseHourlyRange(safeText(hourlyEl));
     return {
-      min: parts ? parseNumber(parts[1]) : null,
-      max: parts ? parseNumber(parts[2]) : null,
+      min: range ? range[0] : null,
+      max: range ? range[1] : null,
       currency: 'USD',
       type: 'hourly',
     };
@@ -123,13 +110,7 @@ function parseDetailClient(): ClientInfo {
   const ratingEl = sidebar.querySelector('[data-test="client-rating"], .rating');
   const hireRateEl = sidebar.querySelector('[data-test="hire-rate"]');
   const jobsEl = sidebar.querySelector('[data-test="jobs-posted"]');
-  const openJobsEl = sidebar.querySelector('[data-test="open-jobs"], [data-test="client-open-jobs"], .open-jobs');
   const memberEl = sidebar.querySelector('[data-test="member-since"]');
-  const openJobsMatch = safeText(sidebar).match(/(\d+)\s+open\s+jobs?/i);
-  const totalHiresEl = sidebar.querySelector('[data-test="total-hires"]');
-  const totalHiresMatch = safeText(sidebar).match(/(\d+)\s+hires?/i);
-  const activeContractsEl = sidebar.querySelector('[data-test="active-contracts"]');
-  const activeContractsMatch = safeText(sidebar).match(/(\d+)\s+active/i);
 
   return {
     name: '',
@@ -138,9 +119,9 @@ function parseDetailClient(): ClientInfo {
     totalSpent: parseNumber(safeText(spentEl)),
     hireRate: hireRateEl ? parseNumber(safeText(hireRateEl)) : 0,
     jobsPosted: jobsEl ? parseNumber(safeText(jobsEl)) : 0,
-    openJobs: openJobsEl ? parseNumber(safeText(openJobsEl)) : openJobsMatch ? parseNumber(openJobsMatch[1]) : 0,
-    totalHires: totalHiresEl ? parseNumber(safeText(totalHiresEl)) : totalHiresMatch ? parseNumber(totalHiresMatch[1]) : 0,
-    totalActive: activeContractsEl ? parseNumber(safeText(activeContractsEl)) : activeContractsMatch ? parseNumber(activeContractsMatch[1]) : 0,
+    openJobs: extractNumericField(sidebar, '[data-test="open-jobs"], [data-test="client-open-jobs"], .open-jobs', /(\d+)\s+open\s+jobs?/i),
+    totalHires: extractNumericField(sidebar, '[data-test="total-hires"]', /(\d+)\s+hires?/i),
+    totalActive: extractNumericField(sidebar, '[data-test="active-contracts"]', /(\d+)\s+active/i),
     reviewScore: ratingEl ? parseNumber(safeText(ratingEl)) : null,
     memberSince: safeText(memberEl) || null,
   };

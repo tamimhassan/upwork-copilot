@@ -3,6 +3,7 @@ import { DEFAULTS, SCORE_WEIGHTS, SCAM_SCORE_WEIGHTS, SPAM_THRESHOLDS } from '@s
 import { isExplicitSpam } from './spam';
 import { mergeScoringProfile } from './profile';
 import type { ScoringProfile } from './profile';
+import { SKILL_SYNONYMS } from './skill-synonyms';
 
 type ThresholdBand = readonly [number, number];
 type ConditionalThresholdBand<T> = readonly [number, number, (context: T) => boolean];
@@ -76,48 +77,6 @@ const TOTAL_ACTIVE_RISK_BANDS: ReadonlyArray<ThresholdBand> = [
   [6, 0.6],
   [10, 0.85],
 ];
-
-// Skill synonym groups — maps related skills so "React" matches "React.js", etc.
-const SKILL_SYNONYMS: Record<string, string[]> = {
-  react: ['react.js', 'reactjs', 'react js'],
-  'react.js': ['react', 'reactjs', 'react js'],
-  node: ['node.js', 'nodejs', 'node js'],
-  'node.js': ['node', 'nodejs', 'node js'],
-  javascript: ['js', 'ecmascript', 'es6', 'es2015'],
-  typescript: ['ts'],
-  python: ['python3', 'python 3'],
-  postgresql: ['postgres', 'psql'],
-  mongodb: ['mongo'],
-  'next.js': ['nextjs', 'next'],
-  vue: ['vue.js', 'vuejs'],
-  angular: ['angularjs', 'angular.js'],
-  aws: ['amazon web services'],
-  gcp: ['google cloud', 'google cloud platform'],
-  css: ['css3', 'cascading style sheets'],
-  html: ['html5'],
-  graphql: ['graph ql'],
-  docker: ['containerization'],
-  kubernetes: ['k8s'],
-  figma: ['figma design'],
-  tailwind: ['tailwindcss', 'tailwind css'],
-  express: ['express.js', 'expressjs'],
-  openai: ['gpt', 'chatgpt', 'gpt-4', 'gpt-5', 'llm'],
-  llm: ['large language model', 'gpt', 'openai'],
-  automation: ['workflow automation', 'process automation'],
-  'chrome extension': ['browser extension', 'extension development'],
-  'browser extension': ['chrome extension', 'extension development'],
-  supabase: ['postgres backend', 'supabase auth'],
-  firebase: ['firestore', 'firebase auth'],
-  prisma: ['orm', 'prisma orm'],
-  playwright: ['browser automation', 'e2e testing'],
-  puppeteer: ['browser automation'],
-  nestjs: ['nest.js', 'nest js', 'nest'],
-  'nest.js': ['nestjs', 'nest js'],
-  'react native': ['react-native', 'reactnative', 'rn mobile'],
-  'react-native': ['react native', 'reactnative'],
-  expo: ['expo.io', 'expo sdk', 'expo go'],
-  'expo.io': ['expo', 'expo sdk'],
-};
 
 export function scoreJob(
   job: JobData,

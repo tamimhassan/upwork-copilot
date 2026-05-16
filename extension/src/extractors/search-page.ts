@@ -1,44 +1,15 @@
 import type { JobData, BudgetInfo, ClientInfo } from '@shared/types';
-
-function safeText(el: Element | null): string {
-  return el?.textContent?.trim() ?? '';
-}
-
-function safeAttr(el: Element | null, attr: string): string {
-  return el?.getAttribute(attr)?.trim() ?? '';
-}
-
-function parseNumber(text: string): number {
-  const cleaned = text.replace(/[^0-9.]/g, '');
-  return parseFloat(cleaned) || 0;
-}
-
-/**
- * Parses Upwork's abbreviated spend amounts like "$3K+", "$1M+", "$50K+".
- * parseNumber() strips the K/M suffix and returns a tiny number — this does it right.
- */
-function parseSpentAmount(text: string): number {
-  const t = text.trim().toUpperCase().replace(/\s/g, '');
-  const match = t.match(/\$?([\d.]+)\s*([KMB]?)\+?/);
-  if (!match) return 0;
-  const num = parseFloat(match[1]);
-  const suffix = match[2];
-  if (suffix === 'K') return num * 1_000;
-  if (suffix === 'M') return num * 1_000_000;
-  if (suffix === 'B') return num * 1_000_000_000;
-  return num;
-}
+import { safeText, safeAttr, parseNumber, parseSpentAmount, parseHourlyRange, extractNumericField } from './dom-utils';
 
 function parseBudget(tile: Element): BudgetInfo {
   const budgetEl = tile.querySelector('[data-test="budget"], .js-budget, [data-test="is-fixed-price"]');
   const hourlyEl = tile.querySelector('[data-test="hourly-rate"]');
 
   if (hourlyEl) {
-    const text = safeText(hourlyEl);
-    const parts = text.match(/\$?([\d.]+)\s*-\s*\$?([\d.]+)/);
+    const range = parseHourlyRange(safeText(hourlyEl));
     return {
-      min: parts ? parseNumber(parts[1]) : null,
-      max: parts ? parseNumber(parts[2]) : null,
+      min: range ? range[0] : null,
+      max: range ? range[1] : null,
       currency: 'USD',
       type: 'hourly',
     };
@@ -81,12 +52,6 @@ function parseClientInfo(tile: Element): ClientInfo {
   // Hire rate and jobs posted are NOT present on search-page tiles (profile-page only).
   const hireRateEl = tile.querySelector('[data-test="hire-rate"]');
   const jobsEl = tile.querySelector('[data-test="jobs-posted"]');
-  const openJobsEl = tile.querySelector('[data-test="open-jobs"], [data-test="client-open-jobs"]');
-  const openJobsMatch = safeText(tile).match(/(\d+)\s+open\s+jobs?/i);
-  const totalHiresEl = tile.querySelector('[data-test="total-hires"]');
-  const totalHiresMatch = safeText(tile).match(/(\d+)\s+hires?/i);
-  const activeContractsEl = tile.querySelector('[data-test="active-contracts"]');
-  const activeContractsMatch = safeText(tile).match(/(\d+)\s+active/i);
 
   return {
     name: '',
@@ -95,9 +60,9 @@ function parseClientInfo(tile: Element): ClientInfo {
     totalSpent,
     hireRate: hireRateEl ? parseNumber(safeText(hireRateEl)) : 0,
     jobsPosted: jobsEl ? parseNumber(safeText(jobsEl)) : 0,
-    openJobs: openJobsEl ? parseNumber(safeText(openJobsEl)) : openJobsMatch ? parseNumber(openJobsMatch[1]) : 0,
-    totalHires: totalHiresEl ? parseNumber(safeText(totalHiresEl)) : totalHiresMatch ? parseNumber(totalHiresMatch[1]) : 0,
-    totalActive: activeContractsEl ? parseNumber(safeText(activeContractsEl)) : activeContractsMatch ? parseNumber(activeContractsMatch[1]) : 0,
+    openJobs: extractNumericField(tile, '[data-test="open-jobs"], [data-test="client-open-jobs"]', /(\d+)\s+open\s+jobs?/i),
+    totalHires: extractNumericField(tile, '[data-test="total-hires"]', /(\d+)\s+hires?/i),
+    totalActive: extractNumericField(tile, '[data-test="active-contracts"]', /(\d+)\s+active/i),
     reviewScore,
     memberSince: null,
   };
@@ -146,17 +111,19 @@ export function extractSearchPageJobs(): JobData[] {
 
       const lengthEl = tile.querySelector('[data-test="duration"], [data-test="project-length"]');
 
+      const budget = parseBudget(tile);
+
       jobs.push({
         id: extractJobId(fullUrl),
         title,
         description,
-        budget: parseBudget(tile),
+        budget,
         client: parseClientInfo(tile),
         skills,
         category: '',
         postedAt,
         proposalCount,
-        jobType: parseBudget(tile).type === 'hourly' ? 'hourly' : 'fixed',
+        jobType: budget.type,
         experienceLevel,
         projectLength: safeText(lengthEl),
         inviteOnly: !!tile.querySelector('[data-test="invite-only"]'),
