@@ -1,0 +1,23 @@
+:root {
+  --uc-primary: #14a800;
+  --uc-primary-dark: #108a00;
+  --uc-danger: #d93025;
+  --uc-warning: #f9ab00;
+  --uc-bg: #ffffff;
+  --uc-bg-secondary: #f7f7f7;
+  --uc-text: #1d1d1d;
+  --uc-text-secondary: #656565;
+  --uc-border: #e0e0e0;
+  --uc-radius: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px;
+  color: var(--uc-text);
+  background: var(--uc-bg);
+  width: 360px;
+  min-height: 400px;
+}

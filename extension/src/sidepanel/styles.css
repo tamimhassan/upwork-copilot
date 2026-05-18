@@ -1,0 +1,244 @@
+:root {
+  --panel-ink: #111827;
+  --panel-muted: #6b7280;
+  --panel-paper: #fffdf8;
+  --panel-surface: #f8f3ea;
+  --panel-brand: #0f8f5a;
+  --panel-brand-soft: #def6ec;
+  --panel-warn: #9c6321;
+  --panel-danger: #bb2d22;
+  --panel-line: #e7dac3;
+}
+
+/* NEW badge for jobs under 30 min old */
+.job-new-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: #14a800;
+  color: #fff;
+  margin-right: 6px;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--panel-ink);
+  background: linear-gradient(180deg, #f6efe2 0%, #fbf8f1 45%, #ffffff 100%);
+  font: 14px/1.35 Avenir Next, Gill Sans, Trebuchet MS, Segoe UI, sans-serif;
+}
+
+.panel-shell {
+  padding: 14px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.panel-kicker {
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #667085;
+}
+
+.panel-header h1 {
+  margin: 2px 0 0;
+  font-size: 21px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.panel-metrics {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.panel-metrics span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #3b4455;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: #ece3d4;
+  text-align: center;
+}
+
+.panel-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.panel-filter-btn {
+  border: 1px solid #d9ccb6;
+  background: #f7efe0;
+  color: #3f4a5b;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.panel-filter-btn:hover {
+  transform: translateY(-1px);
+}
+
+.panel-filter-btn.is-active {
+  border-color: #0f8f5a;
+  background: linear-gradient(120deg, #0f8f5a, #13ae6e);
+  color: #ffffff;
+  box-shadow: 0 8px 14px rgba(15, 143, 90, 0.24);
+}
+
+.panel-list {
+  display: grid;
+  gap: 10px;
+}
+
+.panel-empty {
+  border: 1px dashed #d7c6a9;
+  border-radius: 12px;
+  color: var(--panel-muted);
+  text-align: center;
+  padding: 24px 10px;
+  background: rgba(255, 249, 238, 0.7);
+}
+
+.job-card {
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  padding: 10px;
+  background: var(--panel-paper);
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(17, 24, 39, 0.06);
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.job-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(17, 24, 39, 0.12);
+  border-color: #d1bf9f;
+}
+
+.job-card.is-spam {
+  border-color: #efc0bc;
+  background: #fff4f3;
+}
+
+.job-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.job-card-title {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.job-score-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.job-score {
+  min-width: 68px;
+  text-align: center;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  height: 22px!important;
+}
+
+.job-score--good {
+  background: #dcfce7;
+  color: #0b6f46;
+}
+
+.job-score--warn {
+  background: #fef3c7;
+  color: var(--panel-warn);
+}
+
+.job-score--bad {
+  background: #fee2e2;
+  color: var(--panel-danger);
+}
+
+.job-score--risk-good {
+  background: #dcfce7;
+  color: #0b6f46;
+}
+
+.job-score--risk-warn {
+  background: #fef3c7;
+  color: var(--panel-warn);
+}
+
+.job-score--risk-bad {
+  background: #fee2e2;
+  color: var(--panel-danger);
+}
+
+.job-meta {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #5e6674;
+}
+
+.job-verified {
+  color: #0b8150;
+  font-weight: 700;
+}
+
+.job-spam-reasons {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--panel-danger);
+}
+
+.job-skill-list {
+  margin-top: 8px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.job-skill-chip {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #e4d7c5;
+  background: var(--panel-surface);
+  color: #4b5563;
+  font-size: 10px;
+  font-weight: 600;
+}
