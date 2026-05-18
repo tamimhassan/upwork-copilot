@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Device {
+  id          String   @id @default(uuid())
+  deviceToken String   @unique @map("device_token")
+  createdAt   DateTime @default(now()) @map("created_at")
+  lastSeen    DateTime @default(now()) @map("last_seen")
+
+  profile     Profile?
+  scoredJobs  ScoredJob[]
+  drafts      Draft[]
+  alerts      Alert[]
+
+  @@map("devices")
+}
+
+model Profile {
+  id               String   @id @default(uuid())
+  deviceId         String   @unique @map("device_id")
+  encryptedData    String   @map("encrypted_data") // AES-256-GCM JSON blob
+  iv               String                          // initialization vector
+  authTag          String   @map("auth_tag")       // GCM auth tag
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  device           Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model ScoredJob {
+  id            String   @id @default(uuid())
+  deviceId      String   @map("device_id")
+  upworkJobId   String   @map("upwork_job_id")
+  title         String
+  url           String
+  score         Int
+  isSpam        Boolean  @default(false) @map("is_spam")
+  spamFlags     Json     @default("[]") @map("spam_flags")
+  scoreBreakdown Json    @map("score_breakdown")
+  jobData       Json     @map("job_data")
+  scoredAt      DateTime @default(now()) @map("scored_at")
+
+  device        Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, upworkJobId])
+  @@index([deviceId, scoredAt])
+  @@map("scored_jobs")
+}
+
+model Draft {
+  id          String   @id @default(uuid())
+  deviceId    String   @map("device_id")
+  jobUrl      String   @map("job_url")
+  jobTitle    String   @map("job_title")
+  content     String
+  model       String   @default("gpt-4o-mini")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  device      Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId, createdAt])
+  @@map("drafts")
+}
+
+model Alert {
+  id          String   @id @default(uuid())
+  deviceId    String   @map("device_id")
+  jobUrl      String   @map("job_url")
+  jobTitle    String   @map("job_title")
+  score       Int
+  sentAt      DateTime @default(now()) @map("sent_at")
+
+  device      Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId, sentAt])
+  @@map("alerts")
+}
+
+model FeatureFlag {
+  id      String  @id @default(uuid())
+  name    String  @unique
+  enabled Boolean @default(true)
+
+  @@map("feature_flags")
+}
